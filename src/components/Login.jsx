@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAppContext } from '../context/AppContext';
+import axios from 'axios'; // Import axios
 
 const Login = ({ setView }) => {
     const { login } = useAppContext();
@@ -7,13 +8,20 @@ const Login = ({ setView }) => {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const result = login(email, password);
-        if (result.success) {
-            setView('home');
-        } else {
-            setError(result.message);
+        setError(''); // Clear previous errors
+
+        try {
+            const response = await axios.post('http://localhost:5000/api/login', { username: email, password });
+            if (response.status === 200) {
+                login(email, password); // Update context if login is successful
+                setView('home');
+            } else {
+                setError(response.data.message || 'Login failed');
+            }
+        } catch (err) {
+            setError(err.response?.data?.message || 'An error occurred during login');
         }
     };
 
